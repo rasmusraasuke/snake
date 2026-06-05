@@ -6,6 +6,8 @@ import "core:net"
 import "core:os"
 import "core:thread"
 
+import rl "vendor:raylib"
+
 import com "../common"
 
 Conn :: struct {
@@ -19,6 +21,8 @@ main :: proc() {
 	defer com.report_leaks(&tracking)
 	defer mem.tracking_allocator_destroy(&tracking)
 
+	rl.InitWindow(800, 450, "Snake")
+
 	SERVER_PORT :: 8000
 	endpoint := net.Endpoint {
 		address = net.IP4_Loopback,
@@ -30,7 +34,6 @@ main :: proc() {
 		fmt.eprintln("connect error:", dial_err)
 		os.exit(1)
 	}
-	defer net.close(sock)
 
 	fmt.printfln("Connected to port {}", SERVER_PORT)
 
@@ -43,27 +46,16 @@ main :: proc() {
 	rt.init_context = context
 	thread.start(rt)
 
-	buf: [4096]byte
-	for {
-		fmt.print("> ")
-
-		n, read_err := os.read(os.stdin, buf[:])
-		if read_err != os.ERROR_NONE || n == 0 {
-			break
-		}
-
-		sent := 0
-		for sent < n {
-			written, send_err := net.send_tcp(sock, buf[sent:n])
-			if send_err != nil {
-				fmt.eprintln("send error:", send_err)
-				break
-			}
-			sent += written
-		}
+	//buf: [4096]byte
+	for !rl.WindowShouldClose() {
+		handle_input()
+		draw()
 	}
 
-	fmt.println("stdin close - exiting")
+	fmt.println("exited")
+	net.close(sock)
+	thread.join(rt)
+	thread.destroy(rt)
 }
 
 
@@ -74,9 +66,9 @@ receiver_thread :: proc(t: ^thread.Thread) {
 	for {
 		n, err := net.recv_tcp(conn.socket, buf[:])
 		if err != nil || n == 0 {
-			fmt.eprint("\r\x1b[2K[server closed connection]\n")
-            os.exit(0)
+			fmt.eprintln("connection closed")
+			return
 		}
-		fmt.printf("\r\x1b[2K← %s\n> ", string(buf[:n]))
+		fmt.printfln("[server sent] %s", string(buf[:n]))
 	}
 }
