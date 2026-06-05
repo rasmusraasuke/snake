@@ -1,24 +1,32 @@
 package client
 
 import "core:fmt"
+import "core:net"
 import rl "vendor:raylib"
 
-handle_input :: proc() {
+import com "../common"
+
+handle_input :: proc(conn: ^Connection) {
 	key := rl.GetKeyPressed()
-	for key != rl.KeyboardKey.KEY_NULL {
-		#partial switch key {
-		case .W:
-			fmt.println("W")
-		case .A:
-			fmt.println("A")
-		case .S:
-			fmt.println("S")
-		case .D:
-			fmt.println("D")
-		case:
-			fmt.println("?")
+	key_value := 0b0000
+	
+	#partial switch key {
+	case .W:
+		key_value |= (1 << 3)
+	case .A:
+		key_value |= (1 << 2)
+	case .S:
+		key_value |= (1 << 1)
+	case .D:
+		key_value |= (1 << 0)
+	}
+	
+	if key_value > 0 {
+		buf := [2]byte{u8(com.Message_Type.Input), u8(key_value)}
+		_, err := net.send_tcp(conn.socket, buf[:])
+		if err != nil {
+			fmt.eprintfln("Error sending input: {}", err)
 		}
-		key = rl.GetKeyPressed()
 	}
 }
 

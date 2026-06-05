@@ -10,7 +10,7 @@ import rl "vendor:raylib"
 
 import com "../common"
 
-Conn :: struct {
+Connection :: struct {
 	socket: net.TCP_Socket,
 }
 
@@ -37,7 +37,7 @@ main :: proc() {
 
 	fmt.printfln("Connected to port {}", SERVER_PORT)
 
-	conn := Conn {
+	conn := Connection {
 		socket = sock,
 	}
 
@@ -48,7 +48,7 @@ main :: proc() {
 
 	//buf: [4096]byte
 	for !rl.WindowShouldClose() {
-		handle_input()
+		handle_input(&conn)
 		draw()
 	}
 
@@ -60,7 +60,7 @@ main :: proc() {
 
 
 receiver_thread :: proc(t: ^thread.Thread) {
-	conn := (^Conn)(t.data)
+	conn := (^Connection)(t.data)
 
 	buf: [4096]byte
 	for {

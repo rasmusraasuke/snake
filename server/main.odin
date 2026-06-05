@@ -62,22 +62,12 @@ handleClient :: proc(t: ^thread.Thread) {
 
 	fmt.printfln("[%v] connected", c.endpoint)
 
-	buf: [4096]byte
+	buf: [2]byte
 	for {
 		bytes_read, recv_err := net.recv_tcp(c.socket, buf[:])
-
 		if recv_err != nil || bytes_read == 0 {break}
-
-		fmt.printfln("[%v] recv %d bytes: %s", c.endpoint, bytes_read, string(buf[:bytes_read]))
-
-		sent: int 
-		for sent < bytes_read {
-			n, send_err := net.send_tcp(c.socket, buf[sent:bytes_read])
-			if send_err != nil {
-				fmt.printfln("[%v] send error: %v", c.endpoint, send_err)
-				return
-			}
-			sent += n
-		}
+		fmt.printfln("[%v] recv %d bytes: %v", c.endpoint, bytes_read, buf[:bytes_read])
+		
+		route(&buf)
 	}
 }
