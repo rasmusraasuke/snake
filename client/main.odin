@@ -22,6 +22,7 @@ main :: proc() {
 	defer mem.tracking_allocator_destroy(&tracking)
 
 	rl.InitWindow(800, 450, "Snake")
+	rl.SetTargetFPS(60)
 
 	SERVER_PORT :: 8000
 	endpoint := net.Endpoint {
@@ -57,6 +58,7 @@ main :: proc() {
 	net.close(sock)
 	thread.join(rt)
 	thread.destroy(rt)
+	rl.CloseWindow()
 }
 
 
