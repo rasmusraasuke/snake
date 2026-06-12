@@ -6,7 +6,7 @@ import rl "vendor:raylib"
 
 import com "../common"
 
-handle_input :: proc(conn: ^Connection) {
+handle_input :: proc(conn: ^Connection) -> Input {
 	key := rl.GetKeyPressed()
 	key_value := 0b0000
 	
@@ -27,6 +27,13 @@ handle_input :: proc(conn: ^Connection) {
 		if err != nil {
 			fmt.eprintfln("Error sending input: {}", err)
 		}
+	}
+	
+	return Input{
+		key = key_value,
+		mouse = rl.GetMousePosition(),
+		mouse_down = rl.IsMouseButtonDown(.LEFT),
+		mouse_released = rl.IsMouseButtonReleased(.LEFT),
 	}
 }
 

@@ -46,9 +46,10 @@ main :: proc() {
 	rt.init_context = context
 	thread.start(rt)
 
-	//buf: [4096]byte
+	input: Input
 	for !rl.WindowShouldClose() {
-		handle_input(&conn)
+		input = handle_input(&conn)
+		update()
 		draw()
 	}
 
